@@ -1,339 +1,794 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#0a0a0b" />
-  <meta name="description" content="Portfolio of computer vision and computer graphics projects — image processing, panorama stitching, NeRF, diffusion models, rasterization, path tracing and cloth simulation." />
-  <title>PinkFloid — Computer Vision &amp; Graphics Portfolio</title>
+  <meta name="theme-color" content="#0a0b0e" />
+  <title>Changyu Liu — Robot Perception &amp; 3D Vision</title>
+  <meta name="description" content="Changyu Liu — computer science senior at ShanghaiTech University working on robot perception, embodied AI and 3D vision. Co-first author of GazeSplat (arXiv:2611.36051)." />
+  <meta name="author" content="Changyu Liu" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Changyu Liu — Robot Perception & 3D Vision" />
+  <meta property="og:description" content="Robots that understand what people are looking at: gaze, speech and 3D Gaussian Splatting on real mobile manipulators." />
+  <meta property="og:url" content="https://pinkfloid.github.io/" />
+  <meta property="og:image" content="https://pinkfloid.github.io/assets/media/gazesplat_demo_poster.jpg" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1116'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='system-ui,Segoe UI,Arial' font-weight='700' font-size='28' fill='%237dc3ff'%3ECL%3C/text%3E%3C/svg%3E" />
+  <script>document.documentElement.classList.add('js');</script>
   <style>
     :root {
-      --bg: #0a0a0b;
-      --card: #121214;
-      --border: #232326;
-      --border-hover: #3d3d42;
-      --text: #ededee;
-      --muted: #9b9ba1;
-      --faint: #6b6b72;
+      --bg: #0a0b0e;
+      --surface: #111318;
+      --surface-2: #161920;
+      --border: #22252d;
+      --border-strong: #363a46;
+      --text: #f0f1f4;
+      --body: #c5c8d0;
+      --muted: #989da8;
+      --faint: #6d727d;
       --accent: #7dc3ff;
+      --accent-2: #a594ff;
+      --mint: #74e0b8;
+      --radius: 18px;
+      --wrap: 1120px;
+      --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", Consolas, monospace;
     }
 
     * { box-sizing: border-box; }
-
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
 
     body {
       margin: 0;
       background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
-                   Arial, "Noto Sans", "PingFang SC", "Microsoft Yahei", sans-serif;
-      line-height: 1.6;
+      color: var(--body);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+                   "Noto Sans", "PingFang SC", "Microsoft Yahei", sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
     }
 
-    .wrap {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 0 24px;
+    /* soft glow behind the hero */
+    body::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 900px;
+      pointer-events: none;
+      background:
+        radial-gradient(900px 520px at 82% -8%, rgba(125, 195, 255, .16), transparent 62%),
+        radial-gradient(760px 480px at 4% 6%, rgba(165, 148, 255, .11), transparent 60%);
+      z-index: -1;
     }
 
-    /* ---------- top bar ---------- */
-    header.top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 28px 0;
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img, video { max-width: 100%; height: auto; display: block; }
+    h1, h2, h3, h4 { color: var(--text); margin: 0; }
+    p { margin: 0; }
+
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+    .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+
+    /* ---------- header ---------- */
+    .site-header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(10, 11, 14, .72);
+      -webkit-backdrop-filter: saturate(140%) blur(14px);
+      backdrop-filter: saturate(140%) blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, .06);
     }
-
-    .wordmark {
-      font-weight: 700;
-      letter-spacing: .02em;
-      color: var(--text);
-      text-decoration: none;
-      font-size: 15px;
+    .site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+    .wordmark { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; letter-spacing: .01em; font-size: 15.5px; white-space: nowrap; }
+    .wordmark:hover { text-decoration: none; }
+    .wordmark .dot {
+      width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
+      font-size: 11.5px; font-weight: 800; color: #0a0b0e;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
     }
-
-    nav.links { display: flex; gap: 22px; }
-
-    nav.links a {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 14px;
-      transition: color .15s ease;
-    }
-
-    nav.links a:hover { color: var(--text); }
+    nav.main { display: flex; align-items: center; gap: 4px; }
+    nav.main a { color: var(--muted); font-size: 14px; padding: 7px 12px; border-radius: 999px; transition: color .15s ease, background .15s ease; }
+    nav.main a:hover { color: var(--text); background: rgba(255, 255, 255, .06); text-decoration: none; }
+    nav.main a.cv { color: var(--text); border: 1px solid var(--border-strong); margin-left: 6px; }
+    nav.main a.cv:hover { border-color: var(--accent); }
 
     /* ---------- hero ---------- */
-    .hero { padding: 64px 0 24px; }
-
+    .hero { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); gap: 56px; align-items: center; padding: 76px 0 56px; }
+    .eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 18px; }
     .hero h1 {
-      font-size: clamp(34px, 6vw, 54px);
-      font-weight: 750;
-      letter-spacing: -0.02em;
-      line-height: 1.12;
-      margin: 0 0 20px;
+      font-size: clamp(46px, 7.2vw, 80px); font-weight: 760; letter-spacing: -0.035em; line-height: 1.08; margin-bottom: 14px; padding-bottom: .14em;
+      background: linear-gradient(115deg, #ffffff 25%, #cfe7ff 62%, #cfc6ff 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
     }
+    .hero .lead { font-size: clamp(18px, 2.1vw, 21px); line-height: 1.55; color: var(--text); max-width: 34em; margin-bottom: 16px; }
+    .hero .sub { color: var(--muted); max-width: 36em; margin-bottom: 30px; }
+    .hero .sub strong { color: var(--body); font-weight: 600; }
 
-    .hero h1 .dim { color: var(--faint); }
-
-    .hero p {
-      max-width: 62ch;
-      color: var(--muted);
-      font-size: 17px;
-      margin: 0;
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 16px; border-radius: 999px; font-size: 14.5px; font-weight: 600;
+      color: var(--text); border: 1px solid var(--border-strong); background: rgba(255, 255, 255, .03);
+      transition: border-color .15s ease, background .15s ease, transform .15s ease;
     }
+    .btn:hover { text-decoration: none; border-color: var(--accent); background: rgba(125, 195, 255, .08); transform: translateY(-1px); }
+    .btn.primary { background: var(--accent); color: #06121d; border-color: var(--accent); }
+    .btn.primary:hover { background: #a3d5ff; }
+    .btn svg { width: 16px; height: 16px; flex: none; }
+    .btn.small { padding: 7px 13px; font-size: 13.5px; }
 
-    .hero p a { color: var(--accent); text-decoration: none; }
-    .hero p a:hover { text-decoration: underline; }
+    .hero-figure { margin: 0; }
+    .frame {
+      position: relative; border-radius: 20px; overflow: hidden; background: #fff;
+      border: 1px solid rgba(255, 255, 255, .14);
+      box-shadow: 0 30px 80px -30px rgba(125, 195, 255, .35), 0 12px 40px -12px rgba(0, 0, 0, .7);
+    }
+    .hero-figure figcaption { margin-top: 14px; font-size: 13.5px; color: var(--muted); }
+    .hero-figure figcaption b { color: var(--body); font-weight: 600; }
 
     /* ---------- sections ---------- */
-    section { padding: 56px 0 8px; }
+    section { padding: 64px 0 8px; }
+    .section-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 28px; }
+    .section-head .num { font-family: var(--mono); font-size: 13px; color: var(--accent); }
+    .section-head h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+    .section-head .rule { flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+    .section-head .note { font-size: 13.5px; color: var(--faint); }
 
-    .section-head {
-      display: flex;
-      align-items: baseline;
-      gap: 14px;
-      margin-bottom: 24px;
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600;
+      color: var(--mint); background: rgba(116, 224, 184, .09); border: 1px solid rgba(116, 224, 184, .25);
+      border-radius: 999px; padding: 3px 11px;
     }
+    .pill.blue { color: var(--accent); background: rgba(125, 195, 255, .09); border-color: rgba(125, 195, 255, .28); }
+    .pill i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
-    .section-head h2 {
-      font-size: 22px;
-      font-weight: 650;
-      letter-spacing: -0.01em;
-      margin: 0;
+    /* ---------- feature (research) ---------- */
+    .feature { background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--border); border-radius: 24px; padding: 28px; }
+    .feature + .feature { margin-top: 24px; }
+    .feature-top { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); gap: 34px; align-items: start; }
+    .feature h3 { font-size: clamp(28px, 3.2vw, 36px); font-weight: 760; letter-spacing: -0.03em; line-height: 1.1; margin: 16px 0 8px; }
+    .feature .subtitle { font-size: 17.5px; line-height: 1.4; color: var(--body); font-weight: 500; margin-bottom: 12px; max-width: 30em; }
+    .authors { font-size: 14.5px; color: var(--muted); margin-bottom: 14px; }
+    .authors b { color: var(--text); font-weight: 650; }
+    .feature p.desc { margin-bottom: 14px; }
+    .feature ul { margin: 0 0 18px; padding-left: 1.15em; }
+    .feature li { margin: 5px 0; }
+    .feature li::marker { color: var(--accent); }
+
+    .media { border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: #000; }
+    .media video { width: 100%; height: auto; }
+    .caption { font-size: 13px; color: var(--faint); margin-top: 10px; line-height: 1.5; }
+
+    .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 20px 0 0; }
+    .stat { background: rgba(255, 255, 255, .025); border: 1px solid var(--border); border-radius: 14px; padding: 16px 16px 14px; }
+    .stat .n {
+      font-size: 30px; font-weight: 760; letter-spacing: -0.03em; line-height: 1.1;
+      background: linear-gradient(120deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
     }
+    .stat .l { font-size: 13px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
 
-    .section-head .count { color: var(--faint); font-size: 14px; }
+    /* column widths follow the two figures' aspect ratios, so both end up the same height */
+    .figs { display: grid; grid-template-columns: 1.84fr 2.34fr; gap: 16px; margin-top: 24px; align-items: start; }
+    .fig { all: unset; display: block; cursor: zoom-in; border-radius: 14px; }
+    .fig .paper { background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .12); padding: 8px; transition: transform .2s ease, box-shadow .2s ease; }
+    .fig .paper img { width: 100%; height: auto; }
+    .fig:hover .paper { transform: translateY(-2px); box-shadow: 0 16px 40px -18px rgba(125, 195, 255, .45); }
+    .fig .caption b { color: var(--body); font-weight: 600; }
 
-    .section-head .rule {
-      flex: 1;
-      height: 1px;
-      background: var(--border);
+    .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px; margin-top: 22px; }
+
+    /* ---------- projects ---------- */
+    .projects { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 22px; align-items: stretch; }
+    .stack { display: grid; gap: 22px; grid-template-rows: 1.25fr 1fr; }
+    .pcard { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; transition: border-color .18s ease; }
+    .pcard:hover { border-color: var(--border-strong); }
+    .pcard .media { border: 0; border-radius: 0; border-bottom: 1px solid var(--border); }
+    .pcard .body { padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .pcard h3 { font-size: 19px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.3; }
+    .pcard .meta { font-size: 13px; color: var(--faint); font-family: var(--mono); }
+    .pcard p { font-size: 15px; }
+    .pcard p.eq { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 26px; margin: 2px 0; padding: 11px 14px; border: 1px solid var(--border); border-radius: 12px; background: rgba(255, 255, 255, .025); color: var(--text); font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", Cambria, Georgia, serif; font-size: 16.5px; letter-spacing: .01em; }
+    .pcard p.eq span { white-space: nowrap; }
+    .pcard p.eq b { font-weight: 700; }
+    .pcard .foot { margin-top: auto; padding-top: 8px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+
+    .flow {
+      padding: 26px 22px; border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(circle at 1px 1px, rgba(255, 255, 255, .07) 1px, transparent 0) 0 0 / 18px 18px,
+        linear-gradient(135deg, rgba(125, 195, 255, .10), rgba(165, 148, 255, .08));
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; align-items: stretch;
     }
+    .node { position: relative; display: flex; flex-direction: column; justify-content: center; text-align: center; font-size: 12.5px; font-weight: 650; line-height: 1.25; color: var(--text); background: rgba(10, 11, 14, .78); border: 1px solid var(--border-strong); border-radius: 10px; padding: 10px 6px; }
+    .node small { display: block; font-weight: 500; color: var(--muted); font-size: 11px; line-height: 1.3; margin-top: 3px; }
+    .node:not(:last-child)::after { content: "→"; position: absolute; right: -17px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 13px; font-weight: 400; }
 
-    /* ---------- project grid ---------- */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 20px;
+    /* ---------- experience ---------- */
+    .cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 24px 26px; }
+    .panel h3 { font-family: var(--mono); font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); font-weight: 600; margin-bottom: 16px; }
+    .item { padding: 16px 0; border-top: 1px solid var(--border); }
+    .item:first-of-type { border-top: 0; padding-top: 0; }
+    .item:last-child { padding-bottom: 0; }
+    .item .row { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+    .item h4 { font-size: 16.5px; font-weight: 680; letter-spacing: -0.01em; }
+    .item .when { font-family: var(--mono); font-size: 12.5px; color: var(--faint); white-space: nowrap; }
+    .item .role { color: var(--muted); font-size: 14.5px; margin-top: 2px; }
+    .item ul { margin: 10px 0 0; padding-left: 1.15em; font-size: 15px; }
+    .item li { margin: 4px 0; }
+    .item li::marker { color: var(--accent); }
+    .item p.more { font-size: 14.5px; color: var(--muted); margin-top: 8px; }
+
+    .toolbox { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+    .tool { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; }
+    .tool h4 { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); font-weight: 600; margin-bottom: 8px; }
+    .tool p { font-size: 14.5px; color: var(--body); line-height: 1.6; }
+
+    /* ---------- coursework ---------- */
+    .intro { color: var(--muted); max-width: 46em; margin: -8px 0 22px; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; color: inherit; transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease; }
+    .card:hover { border-color: var(--border-strong); transform: translateY(-3px); box-shadow: 0 22px 44px -26px rgba(0, 0, 0, .9); text-decoration: none; }
+    .thumb { position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: #000; border-bottom: 1px solid var(--border); }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+    .card:hover .thumb img { transform: scale(1.04); }
+    .card .course { position: absolute; top: 12px; left: 12px; z-index: 1; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; line-height: 1; padding: 6px 10px; border-radius: 999px; background: rgba(10, 11, 14, .74); border: 1px solid rgba(255, 255, 255, .14); color: var(--accent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    .card .course.cg { color: var(--accent-2); }
+    .card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+    .card h3 { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.3; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .card h3 .go { color: var(--faint); font-weight: 400; transition: transform .2s ease, color .2s ease; }
+    .card:hover h3 .go { color: var(--accent); transform: translate(2px, -2px); }
+    .card p { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+
+    /* ---------- contact / footer ---------- */
+    .contact { margin-top: 72px; border: 1px solid var(--border); border-radius: 24px; padding: 34px 32px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between;
+      background: linear-gradient(120deg, rgba(125, 195, 255, .09), rgba(165, 148, 255, .07) 60%, transparent), var(--surface); }
+    .contact h2 { font-size: 24px; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .contact p { color: var(--muted); max-width: 34em; }
+    footer { margin-top: 36px; padding: 22px 0 44px; color: var(--faint); font-size: 13.5px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    footer a { color: var(--muted); }
+
+    /* ---------- lightbox ---------- */
+    dialog.lightbox { border: 0; padding: 0; background: transparent; max-width: min(96vw, 1500px); max-height: 94vh; color: var(--body); }
+    dialog.lightbox::backdrop { background: rgba(5, 6, 8, .86); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+    dialog.lightbox img { background: #fff; border-radius: 12px; max-height: 84vh; width: auto; max-width: 100%; margin: 0 auto; }
+    dialog.lightbox p { text-align: center; font-size: 14px; color: var(--muted); margin-top: 12px; }
+    dialog.lightbox form { text-align: right; margin-bottom: 8px; }
+    dialog.lightbox button { font: inherit; color: var(--text); background: rgba(255, 255, 255, .08); border: 1px solid var(--border-strong); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+
+    /* ---------- reveal ---------- */
+    .js .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+    .js .reveal.in { opacity: 1; transform: none; }
+
+    /* ---------- responsive ---------- */
+    @media (max-width: 940px) {
+      .hero { grid-template-columns: 1fr; gap: 36px; padding: 52px 0 36px; }
+      .feature-top, .split, .projects, .cols { grid-template-columns: 1fr; }
+      .toolbox { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid .card:first-child { grid-column: 1 / -1; }
+      .grid .card:first-child .thumb { aspect-ratio: 21 / 9; }
+      .grid .card:first-child .thumb img { object-position: 50% 100%; }
     }
-
-    .card {
-      display: flex;
-      flex-direction: column;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      text-decoration: none;
-      color: inherit;
-      transition: border-color .18s ease, transform .18s ease;
+    @media (max-width: 760px) {
+      .figs { grid-template-columns: 1fr; }
     }
-
-    .card:hover {
-      border-color: var(--border-hover);
-      transform: translateY(-2px);
+    @media (max-width: 640px) {
+      .wrap { padding: 0 18px; }
+      nav.main a:not(.cv):not(.keep) { display: none; }
+      nav.main a { padding: 6px 9px; font-size: 13.5px; }
+      .section-head .note { display: none; }
+      .eyebrow { font-size: 11.5px; letter-spacing: .06em; }
+      .feature { padding: 18px; border-radius: 20px; }
+      .panel { padding: 20px; }
+      .contact { padding: 26px 22px; }
+      section { padding-top: 52px; }
+      .toolbox { grid-template-columns: 1fr; }
+      .grid { gap: 12px; }
+      .card-body { padding: 10px 12px 12px; }
+      .card h3 { font-size: 14px; }
+      .card h3 .go, .card p { display: none; }
+      .grid .card:first-child p { display: block; }
+      .card .course { top: 8px; left: 8px; font-size: 10px; padding: 5px 8px; }
+      .grid .card:not(:first-child) .course .sub { display: none; }
+      .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 18px 16px; }
+      .node:not(:last-child)::after { display: none; }
+      .stat .n { font-size: 26px; }
+      .pcard .body { padding: 18px 18px 20px; }
     }
-
-    .thumb {
-      aspect-ratio: 3 / 2;
-      overflow: hidden;
-      background: #000;
+    @media (max-width: 370px) {
+      nav.main a:not(.cv) { display: none; }
     }
-
-    .thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform .25s ease;
-    }
-
-    .card:hover .thumb img { transform: scale(1.035); }
-
-    .card-body { padding: 16px 18px 18px; }
-
-    .card h3 {
-      margin: 0 0 6px;
-      font-size: 16.5px;
-      font-weight: 650;
-      letter-spacing: -0.01em;
-    }
-
-    .card p {
-      margin: 0 0 12px;
-      font-size: 13.5px;
-      color: var(--muted);
-      line-height: 1.55;
-    }
-
-    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
-
-    .tag {
-      font-size: 11.5px;
-      color: var(--faint);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 2px 9px;
-      white-space: nowrap;
-    }
-
-    /* ---------- footer ---------- */
-    footer {
-      margin-top: 72px;
-      border-top: 1px solid var(--border);
-      padding: 28px 0 40px;
-      color: var(--faint);
-      font-size: 13.5px;
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    footer a { color: var(--muted); text-decoration: none; }
-    footer a:hover { color: var(--text); }
-
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .card, .thumb img { transition: none; }
+      .js .reveal { opacity: 1; transform: none; transition: none; }
+      .btn, .card, .thumb img, .fig .paper { transition: none; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
 
-    <header class="top">
-      <a class="wordmark" href="./">PinkFloid</a>
-      <nav class="links">
-        <a href="#vision">Vision</a>
-        <a href="#graphics">Graphics</a>
-        <a href="https://github.com/PinkFloid">GitHub</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="./"><span class="dot">CL</span>Changyu Liu</a>
+      <nav class="main" aria-label="Sections">
+        <a class="keep" href="#research">Research</a>
+        <a class="keep" href="#projects">Projects</a>
+        <a href="#experience">Experience</a>
+        <a href="#coursework">Coursework</a>
+        <a class="cv" href="assets/Changyu_Liu_CV.pdf">CV</a>
       </nav>
-    </header>
+    </div>
+  </header>
 
+  <main class="wrap">
+
+    <!-- ================= HERO ================= -->
     <div class="hero">
-      <!-- Replace "PinkFloid" with your real name if you prefer -->
-      <h1>Computer vision &amp;<br />computer graphics<span class="dim">.</span></h1>
-      <p>
-        Hi, I'm <a href="https://github.com/PinkFloid">PinkFloid</a>.
-        I like building visual things from first principles — aligning century-old
-        glass-plate photographs, stitching panoramas, fitting neural radiance fields,
-        sampling diffusion models, and writing a rasterizer, a path tracer and a
-        cloth simulator from scratch. Nine projects are documented below.
-      </p>
+      <div>
+        <div class="eyebrow">Robot perception · Embodied AI · 3D vision</div>
+        <h1>Changyu Liu</h1>
+        <p class="lead">
+          I build robots that understand what people are looking at. My work combines eye gaze,
+          speech and 3D Gaussian Splatting maps, so a mobile manipulator can fetch the exact
+          object you mean, even when it starts in another room.
+        </p>
+        <p class="sub">
+          Senior in Computer Science at <strong>ShanghaiTech University</strong>, working with
+          Prof. Weibang Bai. Exchange student at <strong>UC Berkeley</strong> in <span style="white-space:nowrap">2025–26</span>.
+          Applying to master's programs in robotics for Fall 2027.
+        </p>
+        <div class="actions">
+          <a class="btn primary" href="https://arxiv.org/abs/2611.36051">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+            GazeSplat paper
+          </a>
+          <a class="btn" href="assets/Changyu_Liu_CV.pdf">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>
+            CV
+          </a>
+          <a class="btn" href="https://github.com/PinkFloid">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+            GitHub
+          </a>
+          <a class="btn" href="mailto:liuchy2023@gmail.com">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            Email
+          </a>
+        </div>
+      </div>
+
+      <figure class="hero-figure">
+        <div class="frame">
+          <img src="assets/media/gazesplat_teaser.webp" width="1530" height="1184"
+               alt="Illustration of GazeSplat: a person wearing an eye tracker says “Bring me this cup” while looking at one of several cups; a quadruped robot with an arm, starting out of view, approaches, grasps the same cup and delivers it." />
+        </div>
+        <figcaption><b>GazeSplat</b> — look at an object, say “bring me this cup”, and the robot fetches that cup from another room.</figcaption>
+      </figure>
     </div>
 
-    <section id="vision">
+    <!-- ================= RESEARCH ================= -->
+    <section id="research">
       <div class="section-head">
-        <h2>Computer Vision</h2>
-        <span class="count">5 projects</span>
+        <span class="num">01</span>
+        <h2>Research</h2>
         <span class="rule"></span>
       </div>
-      <div class="grid">
 
-        <a class="card" href="Project5/project5.html">
-          <div class="thumb"><img src="assets/thumbs/cv5_diffusion.jpg" alt="Image generated with a diffusion model: a robot barista making coffee" /></div>
-          <div class="card-body">
-            <h3>Diffusion Models</h3>
-            <p>Denoising and sampling loops with DeepFloyd — CFG, inpainting, visual anagrams and hybrid images — plus a DDPM UNet trained from scratch on MNIST.</p>
-            <div class="tags"><span class="tag">DDPM</span><span class="tag">UNet</span><span class="tag">PyTorch</span></div>
+      <!-- GazeSplat -->
+      <article class="feature reveal">
+        <div class="feature-top">
+          <div>
+            <div class="media">
+              <video controls muted loop playsinline preload="metadata" data-autoplay
+                     poster="assets/media/gazesplat_demo_poster.jpg"
+                     aria-label="First-person video from the eye tracker: the wearer looks at an object on a cart and the quadruped mobile manipulator walks over, picks it up and brings it back.">
+                <source src="assets/media/gazesplat_demo.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <p class="caption">Real-robot run seen from the eye tracker's scene camera (2× speed). The green marker is the measured gaze point.</p>
+
+            <div class="stats">
+              <div class="stat"><div class="n">85.2%</div><div class="l">grounding accuracy over 330 stationary trials, ahead of five baselines</div></div>
+              <div class="stat"><div class="n">98.2%</div><div class="l">accuracy over 57 trials while the wearer is walking</div></div>
+              <div class="stat"><div class="n">36 / 38</div><div class="l">tasks completed on the real quadruped mobile manipulator</div></div>
+              <div class="stat"><div class="n">15 / 16</div><div class="l">gaze–speech tasks completed with the robot starting outside the room</div></div>
+            </div>
           </div>
-        </a>
 
+          <div>
+            <span class="pill"><i></i>arXiv 2026 · under review at ICRA 2027</span>
+            <h3>GazeSplat</h3>
+            <p class="subtitle">Binding Instantaneous Gaze to Persistent Object Instances for Out-of-View Mobile Manipulation</p>
+            <p class="authors"><b>Changyu Liu</b>*, Qijin Song*, Jingya Wang, Weibang Bai &nbsp;·&nbsp; *equal contribution</p>
+            <p class="desc">
+              “Bring me this one” is ambiguous when similar objects sit side by side and the target
+              is outside the robot's view. GazeSplat binds the wearer's gaze to persistent object
+              instances in a shared, metric 3D Gaussian Splatting map and aligns each binding with
+              the spoken word it belongs to. The binding survives navigation, so the robot can
+              find the same object again and manipulate it.
+            </p>
+            <ul>
+              <li>Built the gaze–speech interface and its binding to instances in the 3DGS map.</li>
+              <li>Designed the cone-based voting that turns a noisy gaze ray into an instance choice, and rejects weak bindings.</li>
+              <li>Deployed the full system on a Unitree B2 quadruped with a Z1 arm.</li>
+            </ul>
+            <div class="actions">
+              <a class="btn small primary" href="https://arxiv.org/abs/2611.36051">arXiv:2611.36051</a>
+              <a class="btn small" href="https://arxiv.org/pdf/2611.36051">PDF</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="figs">
+          <button class="fig" type="button" data-full="assets/media/gazesplat_overview.webp" data-caption="GazeSplat system overview: offline 3DGS mapping with persistent instances, cone-weighted instance voting, word-level gaze binding, and robot execution in the shared map frame.">
+            <div class="paper"><img loading="lazy" src="assets/media/gazesplat_overview.webp" width="2400" height="1304" alt="System overview diagram of GazeSplat" /></div>
+            <p class="caption"><b>System overview.</b> Wearer input, persistent-instance 3DGS map, speech parsing with word-level gaze binding, and robot execution. Click to enlarge.</p>
+          </button>
+          <button class="fig" type="button" data-full="assets/media/gazesplat_story.webp" data-caption="Two real-robot runs: “pick this up” with gaze only, and “pick up this apple, put it here”.">
+            <div class="paper"><img loading="lazy" src="assets/media/gazesplat_story.webp" width="2165" height="924" alt="Photo storyboard of two real-robot runs" /></div>
+            <p class="caption"><b>Real-robot runs.</b> “Pick this up” with gaze only, and “pick up this apple, put it here”. Click to enlarge.</p>
+          </button>
+        </div>
+      </article>
+
+      <!-- Live 3DGS -->
+      <article class="feature reveal">
+        <div class="media">
+          <video muted loop playsinline preload="metadata" data-autoplay
+                 poster="assets/media/live3dgs_demo_poster.jpg"
+                 aria-label="Screen recording: on the left, the camera view of a desk with outlined and labelled objects; on the right, the live 3D Gaussian Splatting map of the same desk updating as objects are moved.">
+            <source src="assets/media/live3dgs_demo.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <p class="caption">Left: RGB-D camera view with tracked instances. Right: the 3DGS map updated live as objects are moved by hand (2× speed; on-screen labels are in Chinese).</p>
+
+        <div class="split">
+          <div>
+            <span class="pill blue"><i></i>Ongoing · 2026</span>
+            <h3>Live 3DGS</h3>
+            <p class="subtitle">Real-time, instance-level scene tracking from a single RGB-D camera</p>
+            <p class="desc">
+              GazeSplat assumes a map built offline. This project keeps an instance-labelled
+              3D Gaussian Splatting map of a tabletop up to date while objects are moved, stacked,
+              tilted or occluded, and exports world-frame instance point clouds that the gaze
+              interface can query directly.
+            </p>
+            <div class="actions">
+              <a class="btn small" href="https://github.com/PinkFloid/3dgs_realtime">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+                Code on GitHub
+              </a>
+            </div>
+          </div>
+          <div>
+            <ul>
+              <li><b>Identity that holds.</b> SAM segmentation, DINOv2 and CIE Lab appearance features, and global Hungarian matching, checked against support-surface geometry.</li>
+              <li><b>No drift when nothing moves.</b> Each object passes through an absent → verifying → locked → missing state filter; locked objects are frozen until real motion is confirmed.</li>
+              <li><b>6-DoF pose from phone scans.</b> iPhone Object Capture meshes are imported as Gaussian assets and tracked with FoundationPose, verified by render-and-compare (silhouette IoU and depth agreement).</li>
+            </ul>
+            <div class="tag-row">
+              <span class="tag">3D Gaussian Splatting</span><span class="tag">Orbbec Gemini 336L</span><span class="tag">SAM</span><span class="tag">DINOv2</span><span class="tag">FoundationPose</span><span class="tag">PyTorch</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ================= PROJECTS ================= -->
+    <section id="projects">
+      <div class="section-head">
+        <span class="num">02</span>
+        <h2>Projects</h2>
+        <span class="rule"></span>
+      </div>
+
+      <div class="projects">
+        <article class="pcard reveal">
+          <div class="media">
+            <video muted loop playsinline preload="metadata" data-autoplay
+                   poster="assets/media/fluid_lab_poster.jpg"
+                   aria-label="Screen recording of an interactive 2D fluid simulation: orange and blue dye jets collide and roll up into vortices, next to a control panel with solver and physics parameters.">
+              <source src="assets/media/fluid_lab.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="body">
+            <div class="meta">2026 · Unreal Engine 5 · CS184 final project</div>
+            <h3>Real-time 2D Navier–Stokes solver on the GPU</h3>
+            <p class="eq" role="img" aria-label="Incompressible Navier–Stokes equations: the time derivative of velocity u plus u dot grad u equals minus the pressure gradient plus viscosity times the Laplacian of u plus external forces f, with the divergence of u equal to zero.">
+              <span>∂<b>u</b>/∂t + (<b>u</b>·∇)<b>u</b> = −∇<i>p</i> + <i>ν</i>∇²<b>u</b> + <b>f</b></span>
+              <span>∇·<b>u</b> = 0</span>
+            </p>
+            <p>
+              A numerical solver for incompressible flow, written as Unreal Engine compute
+              shaders. It began as the river in <em>Evergreen</em>, a four-person CS184 final
+              project, where I wrote the fluid system: velocity advection, a 40-iteration Jacobi
+              pressure projection on a 512 × 512 grid, stones as solid obstacles, vorticity
+              confinement, and foam driven by the shear and curl of the velocity field.
+            </p>
+            <p>
+              After the course I rebuilt it as the interactive lab in the video, adding
+              second-order MacCormack advection, viscosity, a red-black Gauss–Seidel option,
+              moving obstacles, and a control panel that reports divergence before and after
+              projection.
+            </p>
+            <div class="foot">
+              <div class="tag-row"><span class="tag">HLSL compute shaders</span><span class="tag">C++</span><span class="tag">Unreal Engine RDG</span><span class="tag">Fluid dynamics</span></div>
+            </div>
+          </div>
+        </article>
+
+        <div class="stack">
+          <article class="pcard reveal">
+            <div class="flow" aria-hidden="true">
+              <span class="node">Speech<small>real-time input</small></span>
+              <span class="node">Context<small>understanding</small></span>
+              <span class="node">Expression<small>Audio2Face</small></span>
+              <span class="node">Gaze-aware<small>control</small></span>
+              <span class="node">Robot<small>execution</small></span>
+            </div>
+            <div class="body">
+              <div class="meta">2025 · Independent project</div>
+              <h3>Multimodal humanoid robot interaction</h3>
+              <p>
+                A real-time interaction system for a humanoid robot that combines speech-driven
+                facial animation (NVIDIA Audio2Face) with gaze-aware behaviour control. Speech
+                input, context understanding, expression generation and robot execution run as
+                one pipeline.
+              </p>
+              <div class="foot">
+                <div class="tag-row"><span class="tag">Audio2Face</span><span class="tag">Real-time speech</span><span class="tag">Human–robot interaction</span></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="pcard reveal">
+            <div class="body">
+              <div class="meta">2026 · Browser extension</div>
+              <h3>Paper Translator</h3>
+              <p>
+                A browser extension that translates arXiv and other research papers in place, on
+                web pages and in PDFs, while keeping formulas, figures and layout intact.
+              </p>
+              <div class="foot">
+                <div class="tag-row"><span class="tag">JavaScript</span><span class="tag">PDF</span></div>
+                <a class="btn small" href="https://github.com/PinkFloid/paper-translator">Code on GitHub</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= EXPERIENCE ================= -->
+    <section id="experience">
+      <div class="section-head">
+        <span class="num">03</span>
+        <h2>Experience &amp; education</h2>
+        <span class="rule"></span>
+      </div>
+
+      <div class="cols">
+        <div class="panel reveal">
+          <h3>Experience</h3>
+          <div class="item">
+            <div class="row"><h4>China Mobile Shanghai Research Institute</h4><span class="when">Jun – Aug 2026</span></div>
+            <div class="role">Multimodal AI Intern</div>
+            <ul>
+              <li>Built a vision-based quality inspection system for automotive assembly that checks whether screws and rubber sealing plugs are correctly installed.</li>
+              <li>Built a dynamic scene reconstruction system that synchronizes six cameras to within 10 ms and reconstructs the scene with VGGT.</li>
+            </ul>
+          </div>
+          <div class="item">
+            <div class="row"><h4>ShanghaiTech University</h4><span class="when">2026 – present</span></div>
+            <div class="role">Undergraduate researcher, advised by Prof. Weibang Bai</div>
+            <ul>
+              <li>Co-first author of GazeSplat; deployed the full system on a Unitree B2 with a Z1 arm.</li>
+              <li>Now extending the map to live, instance-level updates (Live 3DGS).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel reveal">
+          <h3>Education</h3>
+          <div class="item">
+            <div class="row"><h4>ShanghaiTech University</h4><span class="when">2023 – 2027</span></div>
+            <div class="role">B.S. in Computer Science and Technology (expected Jun 2027)</div>
+          </div>
+          <div class="item">
+            <div class="row"><h4>UC Berkeley</h4><span class="when">Aug 2025 – May 2026</span></div>
+            <div class="role">Exchange student, Computer Science</div>
+            <p class="more">Computer Vision (CS180), Computer Graphics (CS184), Artificial Intelligence (CS188), Machine Structures (CS61C), Computer Security (CS161).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbox reveal">
+        <div class="tool"><h4>Robotics &amp; 3D vision</h4><p>PyTorch, ROS, 3D Gaussian Splatting, VGGT, Nerfstudio, COLMAP, SAM, vision-language models</p></div>
+        <div class="tool"><h4>Hardware</h4><p>Unitree B2 + Z1 arm, Unitree Go2, Pupil Labs eye tracker, Orbbec RGB-D, multi-camera rigs</p></div>
+        <div class="tool"><h4>Programming</h4><p>Python, C++, C#, Go, HLSL / GLSL</p></div>
+        <div class="tool"><h4>Tools</h4><p>Linux, Git, Unreal Engine 5</p></div>
+      </div>
+    </section>
+
+    <!-- ================= COURSEWORK ================= -->
+    <section id="coursework">
+      <div class="section-head">
+        <span class="num">04</span>
+        <h2>Course projects</h2>
+        <span class="rule"></span>
+        <span class="note">UC Berkeley, 2025–26</span>
+      </div>
+      <p class="intro">Nine projects from Computer Vision (CS180) and Computer Graphics (CS184), each implemented from scratch with a full write-up.</p>
+
+      <div class="grid reveal">
         <a class="card" href="Project4/project4.html">
-          <div class="thumb"><img src="assets/thumbs/cv4_nerf.jpg" alt="Novel view of a fox rendered by a neural radiance field" /></div>
+          <div class="thumb">
+            <span class="course">CS180<span class="sub"> · VISION</span></span>
+            <img loading="lazy" width="900" height="600" src="assets/thumbs/cv4_nerf.jpg?v=2" alt="Posed training photos of a bottle on a calibration board, arranged in a ring by their recovered camera poses" />
+          </div>
           <div class="card-body">
-            <h3>Neural Radiance Fields</h3>
-            <p>Fitting a neural field to a single image, then a full NeRF — ray sampling, volume rendering and novel-view synthesis on a multi-view scene.</p>
-            <div class="tags"><span class="tag">NeRF</span><span class="tag">Volume rendering</span><span class="tag">PyTorch</span></div>
+            <h3>Neural Radiance Fields<span class="go" aria-hidden="true">↗</span></h3>
+            <p>A full NeRF from scratch: camera calibration, ray sampling and volume rendering, trained on a scene I captured myself.</p>
           </div>
         </a>
-
-        <a class="card" href="Project3/project3.html">
-          <div class="thumb"><img src="assets/thumbs/cv3_mosaic.jpg" alt="Automatically stitched panorama of a house" /></div>
-          <div class="card-body">
-            <h3>Image Warping &amp; Mosaicing</h3>
-            <p>Homography estimation and image warping, then fully automatic panorama stitching with Harris corners, ANMS, feature matching and RANSAC.</p>
-            <div class="tags"><span class="tag">Homography</span><span class="tag">RANSAC</span><span class="tag">Panorama</span></div>
-          </div>
-        </a>
-
-        <a class="card" href="Project2/project2.html">
-          <div class="thumb"><img src="assets/thumbs/cv2_blending.jpg" alt="Multi-resolution blend of the Autobots and Decepticons logos" /></div>
-          <div class="card-body">
-            <h3>Filters, Frequencies &amp; Blending</h3>
-            <p>2D convolution from scratch, edge extraction, unsharp masking, hybrid images, and seamless multi-resolution blending with Laplacian pyramids.</p>
-            <div class="tags"><span class="tag">Convolution</span><span class="tag">Laplacian pyramid</span><span class="tag">NumPy</span></div>
-          </div>
-        </a>
-
-        <a class="card" href="Project1/project1.html">
-          <div class="thumb"><img src="assets/thumbs/cv1_colorize.jpg" alt="Colorized Prokudin-Gorskii photograph of the Emir of Bukhara" /></div>
-          <div class="card-body">
-            <h3>Images of the Russian Empire</h3>
-            <p>Colorizing Prokudin-Gorskii glass-plate negatives by aligning the three channel exposures with coarse-to-fine image pyramids and edge-based matching.</p>
-            <div class="tags"><span class="tag">Image alignment</span><span class="tag">Pyramids</span></div>
-          </div>
-        </a>
-
-      </div>
-    </section>
-
-    <section id="graphics">
-      <div class="section-head">
-        <h2>Computer Graphics</h2>
-        <span class="count">4 projects</span>
-        <span class="rule"></span>
-      </div>
-      <div class="grid">
-
-        <a class="card" href="CG_Project4/project4.html">
-          <div class="thumb"><img src="assets/thumbs/cg4_cloth.jpg" alt="Bump-mapped cloth draped over a sphere" /></div>
-          <div class="card-body">
-            <h3>Cloth Simulation &amp; Shading</h3>
-            <p>A mass-spring cloth simulator with Verlet integration, self-collision and object collision, shaded with GLSL: diffuse, Blinn-Phong, texture, bump and mirror.</p>
-            <div class="tags"><span class="tag">Simulation</span><span class="tag">GLSL</span><span class="tag">C++</span></div>
-          </div>
-        </a>
-
         <a class="card" href="CG_Project3/project3.html">
-          <div class="thumb"><img src="assets/thumbs/cg3_pathtracer.jpg" alt="Path-traced Stanford bunny in a Cornell box" /></div>
+          <div class="thumb">
+            <span class="course cg">CS184<span class="sub"> · GRAPHICS</span></span>
+            <img loading="lazy" width="900" height="600" src="assets/thumbs/cg3_pathtracer.jpg?v=2" alt="Stanford bunny in a Cornell box: the left part is rendered with few samples and is noisy, the right part has converged" />
+          </div>
           <div class="card-body">
-            <h3>Path Tracer</h3>
-            <p>Physically-based rendering from scratch: ray-scene intersection, BVH acceleration, direct and global illumination, and adaptive sampling.</p>
-            <div class="tags"><span class="tag">Ray tracing</span><span class="tag">BVH</span><span class="tag">C++</span></div>
+            <h3>Path Tracer<span class="go" aria-hidden="true">↗</span></h3>
+            <p>Physically-based rendering with a BVH, global illumination and adaptive sampling.</p>
           </div>
         </a>
-
+        <a class="card" href="Project5/project5.html">
+          <div class="thumb">
+            <span class="course">CS180<span class="sub"> · VISION</span></span>
+            <img loading="lazy" width="900" height="600" src="assets/thumbs/cv5_diffusion.jpg?v=2" alt="Three images sampled from a text-to-image diffusion model, above two rows of generated handwritten digits" />
+          </div>
+          <div class="card-body">
+            <h3>Diffusion Models<span class="go" aria-hidden="true">↗</span></h3>
+            <p>DeepFloyd sampling loops and a DDPM UNet trained from scratch on MNIST.</p>
+          </div>
+        </a>
+        <a class="card" href="CG_Project4/project4.html">
+          <div class="thumb">
+            <span class="course cg">CS184<span class="sub"> · GRAPHICS</span></span>
+            <img loading="lazy" width="900" height="600" src="assets/thumbs/cg4_cloth.jpg?v=2" alt="Simulated cloth draped over a sphere, shown with diffuse shading and with mirror shading" />
+          </div>
+          <div class="card-body">
+            <h3>Cloth Simulation &amp; Shading<span class="go" aria-hidden="true">↗</span></h3>
+            <p>Mass-spring cloth with Verlet integration and collisions, shaded in GLSL.</p>
+          </div>
+        </a>
+        <a class="card" href="Project3/project3.html">
+          <div class="thumb">
+            <span class="course">CS180<span class="sub"> · VISION</span></span>
+            <img loading="lazy" width="900" height="600" src="assets/thumbs/cv3_mosaic.jpg?v=2" alt="Automatically stitched panorama of a red house" />
+          </div>
+          <div class="card-body">
+            <h3>Image Warping &amp; Mosaicing<span class="go" aria-hidden="true">↗</span></h3>
+            <p>Automatic panorama stitching with Harris corners, ANMS and RANSAC.</p>
+          </div>
+        </a>
         <a class="card" href="CG_Project2/project2.html">
-          <div class="thumb"><img src="assets/thumbs/cg2_mesh.jpg" alt="Utah teapot mesh in the half-edge mesh editor" /></div>
+          <div class="thumb">
+            <span class="course cg">CS184<span class="sub"> · GRAPHICS</span></span>
+            <img loading="lazy" width="900" height="600" src="assets/thumbs/cg2_mesh.jpg?v=2" alt="Utah teapot shown as a triangle mesh in the mesh editor" />
+          </div>
           <div class="card-body">
-            <h3>Bezier Curves &amp; Mesh Editing</h3>
-            <p>De Casteljau evaluation for curves and surfaces, plus a half-edge mesh editor with edge flips, edge splits and Loop subdivision.</p>
-            <div class="tags"><span class="tag">Half-edge</span><span class="tag">Subdivision</span><span class="tag">C++</span></div>
+            <h3>Bezier Curves &amp; Mesh Editing<span class="go" aria-hidden="true">↗</span></h3>
+            <p>De Casteljau evaluation and a half-edge mesh editor with Loop subdivision.</p>
           </div>
         </a>
-
+        <a class="card" href="Project2/project2.html">
+          <div class="thumb">
+            <span class="course">CS180<span class="sub"> · VISION</span></span>
+            <img loading="lazy" width="900" height="600" src="assets/thumbs/cv2_blending.jpg?v=2" alt="Autobots and Decepticons emblems blended along a vertical seam" />
+          </div>
+          <div class="card-body">
+            <h3>Filters, Frequencies &amp; Blending<span class="go" aria-hidden="true">↗</span></h3>
+            <p>Hybrid images and multi-resolution blending with Laplacian pyramids.</p>
+          </div>
+        </a>
         <a class="card" href="CG_Project1/project1.html">
-          <div class="thumb"><img src="assets/thumbs/cg1_raster.jpg" alt="Rasterized image with a pixel inspector view" /></div>
+          <div class="thumb">
+            <span class="course cg">CS184<span class="sub"> · GRAPHICS</span></span>
+            <img loading="lazy" width="900" height="600" src="assets/thumbs/cg1_raster.jpg?v=2" alt="Colour wheel rasterized with barycentric colour interpolation" />
+          </div>
           <div class="card-body">
-            <h3>Rasterizer</h3>
-            <p>A software rasterizer: triangle rasterization with supersampling, transforms, barycentric interpolation, and texture mapping with mip-mapping.</p>
-            <div class="tags"><span class="tag">Rasterization</span><span class="tag">Texture mapping</span><span class="tag">C++</span></div>
+            <h3>Rasterizer<span class="go" aria-hidden="true">↗</span></h3>
+            <p>Supersampled triangle rasterization with mip-mapped texture mapping.</p>
           </div>
         </a>
-
+        <a class="card" href="Project1/project1.html">
+          <div class="thumb">
+            <span class="course">CS180<span class="sub"> · VISION</span></span>
+            <img loading="lazy" width="900" height="600" src="assets/thumbs/cv1_colorize.jpg?v=2" alt="Colorized Prokudin-Gorskii photograph of the Emir of Bukhara" />
+          </div>
+          <div class="card-body">
+            <h3>Images of the Russian Empire<span class="go" aria-hidden="true">↗</span></h3>
+            <p>Colorizing glass-plate negatives with coarse-to-fine channel alignment.</p>
+          </div>
+        </a>
       </div>
     </section>
+
+    <!-- ================= CONTACT ================= -->
+    <div class="contact reveal" id="contact">
+      <div>
+        <h2>Get in touch</h2>
+        <p>Happy to talk about robot perception, 3D scene representations, or anything on this page.</p>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="mailto:liuchy2023@gmail.com">liuchy2023@gmail.com</a>
+        <a class="btn" href="https://github.com/PinkFloid">github.com/PinkFloid</a>
+        <a class="btn" href="assets/Changyu_Liu_CV.pdf">CV (PDF)</a>
+      </div>
+    </div>
 
     <footer>
-      <span>© 2026 PinkFloid</span>
-      <a href="https://github.com/PinkFloid">github.com/PinkFloid</a>
+      <span>© 2026 Changyu Liu</span>
+      <span>Last updated December 2026</span>
     </footer>
+  </main>
 
-  </div>
+  <dialog class="lightbox" id="lightbox" aria-label="Enlarged figure">
+    <form method="dialog"><button>Close ✕</button></form>
+    <img alt="" />
+    <p></p>
+  </dialog>
+
+  <script>
+    (function () {
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // reveal on scroll
+      var reveals = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window && !reduce) {
+        var ro = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); } });
+        }, { threshold: 0.05 });
+        reveals.forEach(function (el) { ro.observe(el); });
+      } else {
+        reveals.forEach(function (el) { el.classList.add('in'); });
+      }
+
+      // play looping clips only while they are on screen
+      var clips = document.querySelectorAll('video[data-autoplay]');
+      if (reduce || !('IntersectionObserver' in window)) {
+        clips.forEach(function (v) { v.controls = true; });
+      } else {
+        var vo = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) { var p = e.target.play(); if (p && p.catch) p.catch(function () { e.target.controls = true; }); }
+            else { e.target.pause(); }
+          });
+        }, { threshold: 0.35 });
+        clips.forEach(function (v) { vo.observe(v); });
+      }
+
+      // figure lightbox
+      var box = document.getElementById('lightbox');
+      if (box && box.showModal) {
+        var img = box.querySelector('img'), cap = box.querySelector('p');
+        document.querySelectorAll('.fig[data-full]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            img.src = b.getAttribute('data-full');
+            img.alt = b.querySelector('img').alt;
+            cap.textContent = b.getAttribute('data-caption') || '';
+            box.showModal();
+          });
+        });
+        box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
+      }
+    })();
+  </script>
 </body>
 </html>
